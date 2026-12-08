@@ -2944,7 +2944,8 @@ public:
     KJ_IF_SOME(s, stream) {
       s->abortWrite(kj::mv(exception));
     } else if (abortReason == kj::none) {
-      // The stream is aborted as soon as it arrives, before anything else can use it.
+      // The stream is aborted as soon as it arrives, before anything else can use it. If this
+      // object is destroyed first, the promise for the stream is canceled instead.
       abortReason = kj::mv(exception);
     }
   }
@@ -3046,7 +3047,8 @@ public:
     KJ_IF_SOME(s, stream) {
       s->abortWrite(kj::mv(exception));
     } else if (abortReason == kj::none) {
-      // The stream is aborted as soon as it arrives, before anything else can use it.
+      // The stream is aborted as soon as it arrives, before anything else can use it. If this
+      // object is destroyed first, the promise for the stream is canceled instead.
       abortReason = kj::mv(exception);
     }
   }
