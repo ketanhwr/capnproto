@@ -464,6 +464,9 @@ public:
     } else {
       ownState = kj::heap<AbortedWrite>(kj::mv(exception));
       state = *ownState;
+
+      // Writes can no longer succeed, as with an aborted HTTP body.
+      readAbortEvent.signal();
     }
   }
 
@@ -805,10 +808,11 @@ private:
     }
 
     void abortWrite(kj::Exception&& exception) override {
-      canceler.cancel(exception);
       fulfiller.reject(exception.clone());
       pipe.endState(*this);
-      pipe.abortWrite(kj::mv(exception));
+      pipe.abortWrite(exception.clone());
+      // Cancel last: destroying the canceled operation might use the pipe, which is now aborted.
+      canceler.cancel(exception);
     }
 
     Promise<void> whenWriteDisconnected() override {
@@ -1036,10 +1040,11 @@ private:
     }
 
     void abortWrite(kj::Exception&& exception) override {
-      canceler.cancel(exception);
       fulfiller.reject(exception.clone());
       pipe.endState(*this);
-      pipe.abortWrite(kj::mv(exception));
+      pipe.abortWrite(exception.clone());
+      // Cancel last: destroying the canceled operation might use the pipe, which is now aborted.
+      canceler.cancel(exception);
     }
 
     Promise<void> whenWriteDisconnected() override {
@@ -1355,10 +1360,11 @@ private:
     }
 
     void abortWrite(kj::Exception&& exception) override {
-      canceler.cancel(exception);
       fulfiller.reject(exception.clone());
       pipe.endState(*this);
-      pipe.abortWrite(kj::mv(exception));
+      pipe.abortWrite(exception.clone());
+      // Cancel last: destroying the canceled operation might use the pipe, which is now aborted.
+      canceler.cancel(exception);
     }
 
     Promise<void> whenWriteDisconnected() override {
@@ -1684,10 +1690,11 @@ private:
     }
 
     void abortWrite(kj::Exception&& exception) override {
-      canceler.cancel(exception);
       fulfiller.reject(exception.clone());
       pipe.endState(*this);
-      pipe.abortWrite(kj::mv(exception));
+      pipe.abortWrite(exception.clone());
+      // Cancel last: destroying the canceled operation might use the pipe, which is now aborted.
+      canceler.cancel(exception);
     }
 
     Promise<void> whenWriteDisconnected() override {
